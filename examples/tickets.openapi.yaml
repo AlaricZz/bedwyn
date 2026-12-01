@@ -1,0 +1,40 @@
+openapi: 3.1.0
+info:
+  title: Bedwyn fixture
+  version: "1.0"
+paths:
+  /tickets/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      operationId: get_ticket
+      summary: Read one ticket by its ID
+      responses:
+        '200':
+          $ref: '#/components/responses/record'
+  /reports/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      operationId: get_report
+      summary: Read one report by its ID
+      responses:
+        '200':
+          $ref: '#/components/responses/record'
+components:
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      description: Resource identifier
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{1,64}$'
+  responses:
+    record:
+      description: Record returned by the fixture
+      content:
+        application/json:
+          schema:
+            type: object

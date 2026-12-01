@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.9.7"
+      - name: Check Go formatting and run tests
+        run: |
+          unformatted=$(gofmt -l cmd internal bench/fixture)
+          if [[ -n "$unformatted" ]]; then
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
+          go vet ./...
+          go test -race ./...
+      - name: Verify OpenAPI publication and recovery
+        run: bash bench/local.sh openapi
+      - name: Install Nginx
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nginx
+      - name: Verify MCP through the Nginx TLS proxy
+        run: bash bench/local.sh proxy
